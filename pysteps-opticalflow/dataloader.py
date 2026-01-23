@@ -1,0 +1,209 @@
+from torch.utils.data import Dataset
+
+import cv2
+import os
+import numpy as np
+from functools import cmp_to_key
+import torch
+
+def model_name_compare(x, y):
+    x = deal_name(x)
+    y = deal_name(y)
+    if x < y:
+        return -1
+    elif x > y:
+        return 1
+    else:
+        return 0
+
+def deal_name(s):
+    s = s.split('.')[0]
+    return int(s)
+        
+
+def make_dataset(dataset_dir):
+    frame_path = []
+    for index, folder in enumerate(sorted(os.listdir(dataset_dir), key = cmp_to_key(model_name_compare))):
+        clipsFolderPath = os.path.join(dataset_dir, folder)
+        if not (os.path.isdir(clipsFolderPath)):
+            continue
+        frame_path.append([])
+        for image in sorted(os.listdir(clipsFolderPath), key = cmp_to_key(model_name_compare)): 
+            frame_path[index].append(os.path.join(clipsFolderPath, image))
+            
+    return frame_path
+
+    
+def make_dataset_train(dataset_dir):
+    frame_path = []
+    for index, folder in enumerate(sorted(os.listdir(dataset_dir), key = cmp_to_key(model_name_compare))):
+        if index == 10000:
+            break
+        clipsFolderPath = os.path.join(dataset_dir, folder)
+        if not (os.path.isdir(clipsFolderPath)):
+            continue
+        frame_path.append([])
+        for image in sorted(os.listdir(clipsFolderPath), key = cmp_to_key(model_name_compare)): 
+            frame_path[index].append(os.path.join(clipsFolderPath, image))
+            
+    return frame_path
+
+class MovingMNIST(Dataset):
+    def __init__(self, dataset_dir, seq_len, train=True):
+        self.frame_path = make_dataset(dataset_dir)
+        self.seq_len = seq_len
+        self.train = train
+
+        self.clips = []
+        for video_i in range(len(self.frame_path)):
+            video_frame_num = len(self.frame_path[video_i])
+            self.clips += [(video_i, t) for t in range(video_frame_num - seq_len + 1)] if train \
+                else [(video_i, t * seq_len) for t in range(video_frame_num // seq_len)]
+
+    def __getitem__(self, idx):
+        (video_idx, data_start) = self.clips[idx]
+        sample = []
+        for frame_range_i in range(data_start, data_start+self.seq_len):
+            frame = cv2.imread(self.frame_path[video_idx][frame_range_i], cv2.IMREAD_GRAYSCALE)
+            frame = np.expand_dims(frame, axis=0)
+            frame = frame.astype(np.float32)
+            frame = frame/255.0
+            sample.append(frame)
+        return sample
+
+    def __len__(self):
+        return len(self.clips)
+
+class KTH(Dataset):
+    def __init__(self, dataset_dir, seq_len, train=True):
+        self.frame_path = make_dataset(dataset_dir)
+        self.seq_len = seq_len
+        self.train = train
+
+        self.clips = []
+        for video_i in range(len(self.frame_path)):
+            video_frame_num = len(self.frame_path[video_i])
+            self.clips += [(video_i, t) for t in range(video_frame_num - seq_len + 1)] if train \
+                else [(video_i, t * seq_len) for t in range(video_frame_num // seq_len)]
+
+    def __getitem__(self, idx):
+        (video_idx, data_start) = self.clips[idx]
+        sample = []
+        for frame_range_i in range(data_start, data_start+self.seq_len):
+            frame = cv2.imread(self.frame_path[video_idx][frame_range_i], cv2.IMREAD_GRAYSCALE)
+            frame = np.expand_dims(frame, axis=0)
+            frame = frame.astype(np.float32)
+            frame = frame/255.0
+            sample.append(frame)
+        return sample
+        
+    def __len__(self):
+        return len(self.clips)
+
+class Radar(Dataset):
+    def __init__(self, dataset_dir, seq_len, train=True):
+        self.frame_path = make_dataset(dataset_dir)
+        self.seq_len = seq_len
+        self.train = train
+        self.clips = []
+        for video_i in range(len(self.frame_path)):
+            video_frame_num = len(self.frame_path[video_i])
+            self.clips += [(video_i, t) for t in range(video_frame_num - seq_len + 1)] if train \
+                else [(video_i, t * seq_len) for t in range(video_frame_num // seq_len)]
+
+    def __getitem__(self, idx):
+        (video_idx, data_start) = self.clips[idx]
+        sample = []
+        for frame_range_i in range(data_start, data_start+self.seq_len):
+            frame = cv2.imread(self.frame_path[video_idx][frame_range_i], cv2.IMREAD_GRAYSCALE)
+            frame = np.expand_dims(frame, axis=0)
+            frame = frame.astype(np.float32)
+            frame = frame/255.0
+            sample.append(frame)
+        return sample
+
+    def __len__(self):
+        return len(self.clips)
+
+class Radar_train(Dataset):
+    def __init__(self, dataset_dir, seq_len, train=True):
+        self.frame_path = make_dataset_train(dataset_dir)
+        self.seq_len = seq_len
+        self.train = train
+        self.clips = []
+        for video_i in range(len(self.frame_path)):
+            video_frame_num = len(self.frame_path[video_i])
+            self.clips += [(video_i, t) for t in range(video_frame_num - seq_len + 1)] if train \
+                else [(video_i, t * seq_len) for t in range(video_frame_num // seq_len)]
+
+    def __getitem__(self, idx):
+        (video_idx, data_start) = self.clips[idx]
+        sample = []
+        for frame_range_i in range(data_start, data_start+self.seq_len):
+            frame = cv2.imread(self.frame_path[video_idx][frame_range_i], cv2.IMREAD_GRAYSCALE)
+            frame = np.expand_dims(frame, axis=0)
+            frame = frame.astype(np.float32)
+            frame = frame/255.0
+            sample.append(frame)
+        return sample
+
+    def __len__(self):
+        return len(self.clips)
+
+class Satellite(Dataset):
+    def __init__(self, dataset_dir, seq_len, train=True):
+        self.frame_path = make_dataset(dataset_dir)
+        self.seq_len = seq_len
+        self.train = train
+        self.clips = []
+        for video_i in range(len(self.frame_path)):
+            video_frame_num = len(self.frame_path[video_i])
+            self.clips += [(video_i, t) for t in range(video_frame_num - seq_len + 1)] if train \
+                else [(video_i, t * seq_len) for t in range(video_frame_num // seq_len)]
+
+    def __getitem__(self, idx):
+        (video_idx, data_start) = self.clips[idx]
+        sample = []
+        for frame_range_i in range(data_start, data_start+self.seq_len):
+            frame = cv2.imread(self.frame_path[video_idx][frame_range_i], cv2.IMREAD_GRAYSCALE)
+            frame = np.expand_dims(frame, axis=0)
+            frame = frame.astype(np.float32)
+            frame = frame/255.0
+            sample.append(frame)
+        sample = np.array(sample)
+        return torch.FloatTensor(sample)
+
+    def __len__(self):
+        return len(self.clips)
+
+class Satellite_Whole(Dataset):
+    def __init__(self, dataset_dir, seq_len, train=True):
+        self.frame_path = make_dataset(dataset_dir)
+        self.seq_len = seq_len
+        self.train = train
+        self.clips = []
+        for video_i in range(len(self.frame_path)):
+            video_frame_num = len(self.frame_path[video_i])
+            self.clips += [(video_i, t) for t in range(video_frame_num - seq_len + 1)] if train \
+                else [(video_i, t * seq_len) for t in range(video_frame_num // seq_len)]
+
+    def __getitem__(self, idx):
+        (video_idx, data_start) = self.clips[idx]
+        sample = []
+        for frame_range_i in range(data_start, data_start+self.seq_len):
+            frame = cv2.imread(self.frame_path[video_idx][frame_range_i], cv2.IMREAD_GRAYSCALE)
+            frame = np.expand_dims(frame, axis=0)
+            frame = frame.astype(np.float32)
+            frame = frame
+            sample.append(frame)
+        return torch.FloatTensor(np.array(sample))
+
+    def constant_padding_image(self, image):
+        image = torch.FloatTensor(image)
+        temp = image.unsqueeze(0).unsqueeze(0)
+        m = torch.nn.ReflectionPad2d((0, 0, 19, 19))
+        res = m(temp)
+        return res.squeeze(0).squeeze(0).numpy()
+
+    def __len__(self):
+        return len(self.clips)
